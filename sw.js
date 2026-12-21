@@ -3,7 +3,7 @@
    Changez VERSION à chaque mise à jour des fichiers pour que
    les téléphones récupèrent la nouvelle version.
    ========================================================= */
-const VERSION = 'courses-v2';
+const VERSION = 'courses-v3';
 const FICHIERS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/donnees.js', 'js/exemple.js', 'js/ticket.js', 'js/prix-ouverts.js', 'js/recettes.js', 'js/app.js',

@@ -87,7 +87,7 @@ function fermerDialogue(valeur = null) {
 // Demande oui / non. Renvoie une promesse (true ou false).
 function confirmer(question, { oui = 'Oui', non = 'Annuler', danger = false } = {}) {
   ouvrirDialogue(`
-    <p style="font-size:20px;font-weight:600">${h(question)}</p>
+    <p style="font-size:17px;font-weight:600">${h(question)}</p>
     <div class="rangee">
       <button data-action="dlgRepondre" data-valeur="non">${h(non)}</button>
       <button class="${danger ? 'danger' : 'principal'}" data-action="dlgRepondre" data-valeur="oui">${h(oui)}</button>
@@ -223,7 +223,7 @@ Ecrans.repas = () => {
             <span class="info">${h(p.nom)}
               <small>${p.ingredients.length} ingrédient${p.ingredients.length > 1 ? 's' : ''} · environ ${Outils.euros(coutPlat(p))}</small></span>
           </button>
-          <button style="margin:8px 0" data-action="modifierPlat" data-id="${h(p.id)}">Modifier</button>
+          <button class="discret" style="margin:8px 0" data-action="modifierPlat" data-id="${h(p.id)}">Modifier</button>
         </div>`;
     }).join('')}
     ${plats.length ? '' : '<p class="carte">Aucun plat pour le moment.</p>'}
@@ -921,7 +921,7 @@ Champs.importer = async (el) => {
     return afficherToast('Ce fichier n’est pas une copie de l’appli');
   }
   ouvrirDialogue(`
-    <p style="font-size:20px;font-weight:600">Ce fichier contient ${recu.articles.length} articles et ${recu.plats.length} plats.</p>
+    <p style="font-size:17px;font-weight:600">Ce fichier contient ${recu.articles.length} articles et ${recu.plats.length} plats.</p>
     <p>Que voulez-vous faire ?</p>
     <button class="large principal" data-action="dlgRepondre" data-valeur="oui" style="margin:6px 0" id="imp-ajouter">Ajouter ce qui me manque</button>
     <p class="doux">Garde vos données et ajoute les articles et plats que vous n'avez pas.</p>
