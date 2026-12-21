@@ -279,5 +279,5 @@ const Ticket = (() => {
     return ligne.prixUnitaire;
   }
 
-  return { lireFichier, analyser, rapprocher, prixPropose, cle };
+  return { lireFichier, analyser, rapprocher, prixPropose, cle, ressemblance };
 })();

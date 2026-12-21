@@ -19,7 +19,7 @@ Un bandeau rouge en haut affiche **en permanence le prix estimé du caddie**, av
 | Bouton | Ce qu'on y fait |
 |---|---|
 | **Liste** | La liste de courses, rangée par rayon, avec une case à cocher par article. Ajouter un article hors plats (+ / − pour la quantité). Imprimer. « Courses terminées » remet tout à zéro. |
-| **Repas** | Toucher un plat pour le mettre au menu : ses ingrédients vont dans la liste. Créer ou modifier un plat et ses ingrédients. |
+| **Repas** | Toucher un plat pour le mettre au menu : ses ingrédients vont dans la liste. Créer ou modifier un plat : en tapant le nom d'un plat connu (« blanquette »), l'appli propose de remplir les ingrédients. Le bouton **Idées de plats** ajoute un plat du carnet en un geste. |
 | **Placard** | « J'en ai déjà » : un bouton par produit de base (« J'ai du sel »). Vert = en stock, rien à acheter. Orange = épuisé, ajouté à la liste. |
 | **Articles** | Le catalogue : nom, rayon, enseigne, prix, unité, date du prix, historique des prix. Recherche. |
 | **Plus** | Mettre à jour les prix (ticket de caisse ou à la main), sauvegarder ou envoyer une copie, ouvrir une copie, réglages (module Open Prices). |
@@ -88,6 +88,7 @@ Les remises ne sont pas comptées dans le prix habituel (elles sont affichées p
 | `js/exemple.js` | Articles, plats et ticket d'exemple |
 | `js/ticket.js` | Lecture et analyse des tickets de caisse |
 | `js/prix-ouverts.js` | Module Open Prices (désactivé par défaut) |
+| `js/recettes.js` | Carnet d'une quarantaine de recettes courantes (pour 4 personnes), facile à compléter |
 | `js/app.js` | Les écrans et les actions des boutons |
 | `sw.js`, `manifest.webmanifest`, `icones/` | Installation sur l'écran d'accueil et usage hors connexion |
 

@@ -20,7 +20,7 @@ const $ = (sel) => document.querySelector(sel);
    ========================================================= */
 let ecranActuel = '';
 // Écrans "secondaires" et l'onglet du menu qu'ils allument
-const ONGLET_PARENT = { plat: 'repas', article: 'articles', ticket: 'plus', 'verifier-prix': 'plus', sauvegarde: 'plus' };
+const ONGLET_PARENT = { plat: 'repas', idees: 'repas', article: 'articles', ticket: 'plus', 'verifier-prix': 'plus', sauvegarde: 'plus' };
 
 function aller(nom) {
   if (location.hash === '#' + nom) afficher(true);
@@ -227,8 +227,60 @@ Ecrans.repas = () => {
         </div>`;
     }).join('')}
     ${plats.length ? '' : '<p class="carte">Aucun plat pour le moment.</p>'}
-    <div class="rangee"><button class="principal" data-action="nouveauPlat">+ Créer un plat</button></div>`;
+    <div class="rangee">
+      <button class="principal" data-action="nouveauPlat">+ Créer un plat</button>
+      <a class="bouton" href="#idees">Idées de plats</a>
+    </div>`;
 };
+
+/* ---------- Idées de plats (carnet de recettes) ---------- */
+Ecrans.idees = () => `
+    <h1>Idées de plats</h1>
+    <p class="doux">Touchez « Ajouter » : le plat et ses ingrédients sont créés pour vous. Les quantités sont prévues pour 4 personnes, et vous pourrez les modifier.</p>
+    <input type="search" id="recherche-idees" placeholder="Rechercher une idée…" data-champ="rechercheIdees" autocomplete="off">
+    <div id="liste-idees">${listeIdees('')}</div>`;
+
+function listeIdees(recherche) {
+  const r = recherche.trim();
+  const recettes = r ? Recettes.chercher(r) : Recettes.liste;
+  if (!recettes.length) return '<p class="doux">Aucune idée trouvée. Vous pouvez créer le plat vous-même.</p>';
+  const mesNoms = Etat.plats.map((p) => p.nom.toLowerCase());
+  return recettes.map((rec) => {
+    const deja = mesNoms.includes(rec.nom.toLowerCase());
+    return `
+      <div class="carte" style="display:flex;gap:12px;align-items:center">
+        <div style="flex:1"><strong>${h(rec.nom)}</strong>
+          <div class="doux">${h(rec.ingredients.map((i) => i.nom.replace(/\s+(boîte de \d+|x\d+|\d+([.,]\d+)?\s*(g|kg|L|cl|ml))$/i, '')).join(', '))}</div></div>
+        ${deja ? '<span class="badge ok">Dans vos plats</span>'
+          : `<button class="principal" data-action="ajouterIdee" data-nom="${h(rec.nom)}">Ajouter</button>`}
+      </div>`;
+  }).join('');
+}
+
+// Remplit un plat avec les ingrédients d'une recette du carnet.
+// Les ingrédients absents du catalogue y sont ajoutés (sans prix).
+function appliquerRecette(plat, recette) {
+  let crees = 0, ajoutes = 0;
+  for (const ing of recette.ingredients) {
+    const r = Recettes.versIngredient(ing, Etat.articles);
+    if (r.cree) crees++;
+    if (plat.ingredients.some((i) => i.articleId === r.articleId)) continue;
+    plat.ingredients.push({ articleId: r.articleId, quantite: r.quantite });
+    ajoutes++;
+  }
+  plat.nom = recette.nom;
+  enregistrer();
+  return { ajoutes, crees };
+}
+const texteCrees = (n) => (n ? ` (${n} ${n > 1 ? 'nouveaux articles' : 'nouvel article'} sans prix)` : '');
+
+function suggestionsRecettes(nom) {
+  const trouves = Recettes.chercher(nom).slice(0, 3);
+  if (!trouves.length) return '';
+  return trouves.map((r) => `
+    <button class="large" style="margin-top:8px" data-action="utiliserRecette" data-nom="${h(r.nom)}">
+      Remplir avec la recette « ${h(r.nom)} » (${r.ingredients.length} ingrédients)</button>`).join('');
+}
 
 /* ---------- Modifier un plat ---------- */
 Ecrans.plat = () => {
@@ -236,7 +288,8 @@ Ecrans.plat = () => {
   return `
     <h1>${p._nouveau ? 'Nouveau plat' : 'Modifier le plat'}</h1>
     <label for="plat-nom">Nom du plat</label>
-    <input id="plat-nom" value="${h(p.nom)}" data-champ="nomPlat" placeholder="Ex. : Gratin de pâtes">
+    <input id="plat-nom" value="${h(p.nom)}" data-champ="nomPlat" placeholder="Ex. : Gratin de pâtes" autocomplete="off">
+    <div id="suggestions-recettes">${suggestionsRecettes(p.nom)}</div>
     <h2>Ingrédients</h2>
     <p class="doux">Quantité pour ce plat, dans l'unité de l'article (pièce, kg ou L).</p>
     ${p.ingredients.map((ing, i) => {
@@ -564,7 +617,26 @@ Actions.modifierPlat = (el) => {
   brouillonPlat = structuredClone(trouverPlat(el.dataset.id));
   aller('plat');
 };
-Champs.nomPlat = (el) => (brouillonPlat.nom = el.value);
+Champs.nomPlat = (el) => {
+  brouillonPlat.nom = el.value;
+  $('#suggestions-recettes').innerHTML = suggestionsRecettes(el.value);
+};
+Actions.utiliserRecette = (el) => {
+  const rec = Recettes.liste.find((r) => r.nom === el.dataset.nom);
+  const { ajoutes, crees } = appliquerRecette(brouillonPlat, rec);
+  rafraichir();
+  afficherToast(`${ajoutes} ingrédient${ajoutes > 1 ? 's' : ''} ajouté${ajoutes > 1 ? 's' : ''}${texteCrees(crees)}`);
+};
+Champs.rechercheIdees = (el) => ($('#liste-idees').innerHTML = listeIdees(el.value));
+Actions.ajouterIdee = (el) => {
+  const rec = Recettes.liste.find((r) => r.nom === el.dataset.nom);
+  const plat = { id: Outils.id('p'), nom: rec.nom, ingredients: [] };
+  const { crees } = appliquerRecette(plat, rec);
+  Etat.plats.push(plat);
+  enregistrer();
+  $('#liste-idees').innerHTML = listeIdees($('#recherche-idees').value);
+  afficherToast(`« ${rec.nom} » ajouté à vos plats${texteCrees(crees)}`);
+};
 Champs.qteIng = (el) => {
   const n = Outils.nombre(el.value);
   if (n != null && n >= 0) brouillonPlat.ingredients[el.dataset.i].quantite = n;
@@ -811,7 +883,7 @@ Actions.ticketEnregistrer = () => {
   }
   enregistrer();
   ticketEnCours = null;
-  afficherToast(`${n} prix mis à jour${crees ? `, ${crees} nouvel${crees > 1 ? 's' : ''} article${crees > 1 ? 's' : ''} (rayon « Autre »)` : ''}`);
+  afficherToast(`${n} prix mis à jour${crees ? `, ${crees} ${crees > 1 ? 'nouveaux articles' : 'nouvel article'} (rayon « Autre »)` : ''}`);
   aller('articles');
 };
 
